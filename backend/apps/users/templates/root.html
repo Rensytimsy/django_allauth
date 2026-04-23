@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8"/>
+        <title>Profile </title>
+        <style>
+            .tag {
+                font-size: 24px;
+                color: #834d;
+            }
+        </style>
+    </head>
+    <body>
+        {% if user.is_authenticated %}
+        <p class="tag">Logged in as {{ user.username }}</p>
+        <a href="/accounts/logout/">logout here</a>
+        <br/>
+        <a href="/accounts/password/reset">Reset account password</a>
+        {% elif not user.is_authenticated %}
+        <p>Not logged in </p><br>
+        <a href="/accounts/login/"> login here</a>
+        {% endif %}
+        <p>No user logged in.</p>
+    </body>
+</html>

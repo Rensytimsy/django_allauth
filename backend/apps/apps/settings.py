@@ -14,23 +14,13 @@ from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000"
-]
 
-ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1"
-]
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-4^&j$q6x-+t*3+_d=9@3lf3nw&wv1ux%-xq*qbikagw+y%wrsj'
+SECRET_KEY = 'django-insecure-2jg4*p=5#^nr44q3n=#7hcm6^zq#r(k)$!j%%4&hu#vmkbh8rz'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
+
+ALLOWED_HOSTS = []
 
 
 # Application definition
@@ -42,13 +32,27 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'rest_framework',
+    'django.contrib.sites',
     'allauth',
     'allauth.account',
-    'chat',
-    'allauth.headless',
-    
+    'users',
+    'corsheaders'
 ]
+
+# Cors origin settings
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000"
+]
+CORS_ALLOW_CREDENTIALS = True
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1"
+]
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:3000"
+]
+
+SITE_ID = 1
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
@@ -62,8 +66,18 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-ACCOUNT_ADAPTER = "allauth.account.adapter.DefaultAccountAdapter"
+AUTH_USER_MODEL = "users.CustomUser"
+ROOT_URLCONF = 'apps.urls'
 
+AUTHENTICATION_BACKEND = [
+    "allauth.account.auth_backend.backends.AccountBackend"
+]
+
+
+# Below is all auth configuration
+ACCOUNT_AUTHENTICATION_FIELDS = "username_email"
+ACCOUNT_SIGNUP_FIELDS = ["username*", "email*", "password1*", "password2*"]
+ACCOUNT_LOGIN_FIELDS = ["email", "password"]
 ACCOUNT_FORMS = {
     'add_email': 'allauth.account.forms.AddEmailForm',
     'change_password': 'allauth.account.forms.ChangePasswordForm',
@@ -76,19 +90,28 @@ ACCOUNT_FORMS = {
     'signup': 'allauth.account.forms.SignupForm',
     'user_token': 'allauth.account.forms.UserTokenForm',
 }
+ACCOUNT_VERIFY_EMAIL_BY_CODE = True
+ACCOUNT_LOGIN_BY_CODE_ENABLED = True
+ACCOUNT_EMAIL_AUTHENTICATION = True
+ACCOUNT_LOGIN_BY_CODE_SUPPORTS_RESEND = True 
+ACCOUNT_LOGIN_TIMEOUT = 300
+ACCOUNT_PASSWORD_RESET_BY_CODE_ENABLED = True
+ACCOUNT_PREVENT_ENUMERATION = True
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+ACCOUNT_EMAIL_CONFIRMATION_URL = "http://localhost:3000/auth/emails/verify-emails/{key}"
+ACCOUNT_ADAPTER = "users.adapters.CustomAdapter"
 
-
-ROOT_URLCONF = 'apps.urls'
-
-ACCOUNT_SIGNUP_FIELDS = {"usernmae", "email", "password1", "password2"}
-ACCOUNT_LOGIN_FIELDS = {"email", "password1"}
+# Below are allauthHeadless settings
 HEADLESS_ONLY = True
-HEADLESS_FRONTEND_URLS = {
-    "account_login": "http://localhost:3000/auth/signin",
-    "account_password_reset": "http://localhost:3000/auth/password/confirm"
-}
+HEADLESS_CLIENTS = ("browser", "app")
 HEADLESS_ADAPTER = "allauth.headless.adapter.DefaultHeadlessAdapter"
-HEADLESS_CLIENT = ("app", "browser")
+HEADLESS_FRONTEND_URLS = {
+    "login": "http://localhost:3000/auth/signin",
+    "email_confirm": "http://localhost:3000/auth/emails/verify-emails/{key}"
+}
+
+# Email backend configuration 
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 TEMPLATES = [
     {
@@ -144,7 +167,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Africa/Nairobi'
 
 USE_I18N = True
 
