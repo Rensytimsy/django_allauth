@@ -7,7 +7,7 @@ export const Client = Object.freeze({
 
 export const settings = {
   client: Client.BROWSER,
-  baseUrl: `/auth/headless/${Client.BROWSER}/v1`,
+  baseUrl: `${process.env.NEXT_PUBLIC_BACKEND_URL}/auth/headless/${Client.BROWSER}/v1`,
   withCredentials: false
 }
 
@@ -109,18 +109,21 @@ export function getSessionToken () {
   return tokenStorage.getItem('sessionToken')
 }
 
-async function request (method, path, data, headers) {
+async function request (method:string, path:string, data:any, headers:any) {
   const options = {
     method,
     headers: {
       ...ACCEPT_JSON,
       ...headers
-    }
+    },
   }
   if (settings.withCredentials) {
     options.credentials = 'include'
   }
   // Don't pass along authentication related headers to the config endpoint.
+
+  console.log(getCSRFToken())
+
   if (path !== URLs.CONFIG) {
     if (settings.client === Client.BROWSER) {
       options.headers['X-CSRFToken'] = getCSRFToken()
